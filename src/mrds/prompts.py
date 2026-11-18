@@ -1,8 +1,10 @@
 # loading YAML → PromptConfig
 
 
-from pathlib import Path
+import hashlib
+import json
 import re
+from pathlib import Path
 
 import yaml
 
@@ -23,6 +25,26 @@ def load_prompt_config(path: Path) -> PromptConfig:
         raise ValueError(f"Invalid prompt configuration: {path}")
 
     return PromptConfig.model_validate(data)
+
+
+def prompt_hash(config: PromptConfig) -> str:
+    """SHA-256 of everything that affects model behavior.
+
+    version and created_at are excluded on purpose: the hash catches a prompt
+    whose content changed while its version label stayed the same.
+    """
+    content = config.model_dump(mode="json", exclude={"version", "created_at"})
+    canonical = json.dumps(content, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def resolve_prompt(spec: str, prompts_dir: Path = PROMPTS_DIR) -> PromptConfig:
+    """'current', a version like 'v2', or a path to a YAML file."""
+    if spec == "current":
+        return load_current_prompt(prompts_dir)
+    if re.fullmatch(r"v\d+", spec):
+        return load_prompt_config(prompts_dir / f"{spec}.yaml")
+    return load_prompt_config(Path(spec))
 
 
 def load_current_prompt(

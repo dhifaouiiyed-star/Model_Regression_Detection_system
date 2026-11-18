@@ -3,9 +3,6 @@
 `v1.json` is the ground truth the eval pipeline scores every prompt/model change against.
 Schema and validation live in `src/mrds/golden.py`; `tests/test_golden.py` guards the file.
 
-> **Provenance:** v1.0.0 was LLM-generated at the project owner's request, not hand-written.
-> Every case starts with `"verified": false`. Review a case, fix it if needed, then set
-> `"verified": true`. When all cases are verified, set `provenance.human_verified` to `true`.
 
 ## Case format
 

@@ -5,14 +5,14 @@ import time
 
 import httpx
 
-from src.mrds.schemas import (
+from mrds.ollama import DEFAULT_BASE_URL, OllamaRequestError, chat, ns_to_ms
+from mrds.schemas import (
     ClassificationMetadata,
     ClassificationResponse,
     ClassificationResult,
     PromptConfig,
 )
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "120"))
 
 
@@ -21,11 +21,14 @@ class ClassificationError(Exception):
 
     raw_output holds what the model returned, if anything, so the eval
     engine can record a failed case and show it in reports.
+    retryable is True for network/HTTP failures, False for bad model output
+    (retrying bad output until it passes would hide real failures).
     """
 
-    def __init__(self, message: str, raw_output: str | None = None):
+    def __init__(self, message: str, raw_output: str | None = None, retryable: bool = False):
         super().__init__(message)
         self.raw_output = raw_output
+        self.retryable = retryable
 
 
 def build_messages(email: str, config: PromptConfig) -> list[dict[str, str]]:
@@ -46,14 +49,11 @@ def build_messages(email: str, config: PromptConfig) -> list[dict[str, str]]:
     return messages
 
 
-def _ns_to_ms(value: int | None) -> float | None:
-    return value / 1_000_000 if value is not None else None
-
-
 async def classify(
     email: str,
     config: PromptConfig,
     client: httpx.AsyncClient | None = None,
+    base_url: str = DEFAULT_BASE_URL,
 ) -> ClassificationResponse:
     """Classify an email using Ollama.
 
@@ -77,13 +77,9 @@ async def classify(
 
     start_time = time.perf_counter()
     try:
-        response = await client.post(f"{OLLAMA_BASE_URL}/api/chat", json=payload)
-        response.raise_for_status()
-        data = response.json()
-    except httpx.HTTPError as exc:
-        raise ClassificationError(f"Ollama request failed: {exc}") from exc
-    except ValueError as exc:  # body is not JSON
-        raise ClassificationError(f"Ollama returned invalid JSON: {exc}") from exc
+        data = await chat(client, payload, base_url)
+    except OllamaRequestError as exc:
+        raise ClassificationError(str(exc), retryable=True) from exc
     finally:
         if owns_client:
             await client.aclose()
@@ -104,7 +100,7 @@ async def classify(
         latency_ms=latency_ms,
         prompt_tokens=data.get("prompt_eval_count"),
         completion_tokens=data.get("eval_count"),
-        total_duration_ms=_ns_to_ms(data.get("total_duration")),
+        total_duration_ms=ns_to_ms(data.get("total_duration")),
     )
 
-    return ClassificationResponse(result=result, metadata=metadata)
+    return ClassificationResponse(result=result, metadata=metadata, raw_output=content)

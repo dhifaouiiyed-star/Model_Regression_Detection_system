@@ -1,0 +1,57 @@
+# Eval pipeline settings. Paths are relative to the project root.
+# Every value marked (env) can be overridden by an environment variable (see src/mrds/config.py).
+
+ollama:
+  base_url: http://localhost:11434   # (env) OLLAMA_BASE_URL
+  timeout_s: 300                     # (env) OLLAMA_TIMEOUT
+
+runner:
+  concurrency: 4                     # (env) MRDS_CONCURRENCY - parallel requests to Ollama
+  max_retries: 2                     # retries for network errors only, never for bad model output
+  retry_backoff_s: 1.0               # doubled on each retry
+
+storage:
+  db_path: results/mrds.sqlite       # (env) MRDS_DB_PATH
+
+dataset:
+  path: golden/v1.json               # (env) MRDS_DATASET_PATH
+
+judge:
+  enabled: true                      # (env) MRDS_JUDGE_ENABLED
+  version: v1                        # prompts/judge/<version>.yaml
+
+# Drops from baseline to candidate. Accuracy values are fractions (0.03 = 3 percentage points).
+# A drop must EXCEED the threshold to trigger it.
+thresholds:
+  accuracy_warn: 0.03                # (env) MRDS_ACCURACY_WARN
+  accuracy_critical: 0.08            # (env) MRDS_ACCURACY_CRITICAL
+  judge_warn: 0.25                   # (env) MRDS_JUDGE_WARN - mean judge score, 1-5 scale
+  judge_critical: 0.50               # (env) MRDS_JUDGE_CRITICAL
+  category_warn: 0.10                # (env) MRDS_CATEGORY_WARN - per-category drop, warn only
+
+# Slow drift: compares the moving average of the last `window` approved runs
+# with the window before it, and with an absolute floor.
+drift:
+  window: 7                          # (env) MRDS_DRIFT_WINDOW
+  accuracy_drop: 0.02                # (env) MRDS_DRIFT_ACCURACY_DROP - window-vs-window drop
+  judge_drop: 0.15                   # (env) MRDS_DRIFT_JUDGE_DROP
+  min_strict_accuracy: 0.80          # (env) MRDS_DRIFT_MIN_ACCURACY - moving average floor
+
+report:
+  dir: reports                       # (env) MRDS_REPORT_DIR - reports/<run_id>.html
+  history: 20                        # runs shown in the trend charts
+
+# Who gets told. Secrets (webhook URL, SMTP password) come ONLY from env vars.
+alerts:
+  notify_on: [warn, fail]            # run statuses that alert; drift warnings always alert
+  slack:
+    enabled: true                    # needs SLACK_WEBHOOK_URL
+  email:
+    enabled: true                    # needs SMTP_HOST and ALERT_EMAIL_TO
+    host: ""                         # (env) SMTP_HOST
+    port: 587                        # (env) SMTP_PORT
+    security: starttls               # (env) SMTP_SECURITY - starttls | ssl | none
+    username: ""                     # (env) SMTP_USERNAME
+    sender: ""                       # (env) SMTP_FROM
+    recipients: []                   # (env) ALERT_EMAIL_TO - comma separated
+    attach_report: true

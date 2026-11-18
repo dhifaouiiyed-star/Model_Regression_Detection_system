@@ -64,3 +64,4 @@ class ClassificationResponse(BaseModel):
 
     result: ClassificationResult
     metadata: ClassificationMetadata
+    raw_output: str | None = None

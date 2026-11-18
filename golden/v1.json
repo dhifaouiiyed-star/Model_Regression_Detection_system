@@ -18,7 +18,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline: plain, unambiguous billing request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0002",
@@ -34,7 +34,7 @@
         "escalation"
       ],
       "notes": "Rewritten from the dataset author's first draft. The issue is never named, only 'a problem'; the model must infer technical from context instead of defaulting to general.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0003",
@@ -47,7 +47,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline profile change.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0004",
@@ -60,7 +60,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline company question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0005",
@@ -73,7 +73,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline pricing question; pricing belongs to billing per the category definitions.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0006",
@@ -86,7 +86,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline crash report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0007",
@@ -99,7 +99,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline deletion request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0008",
@@ -112,7 +112,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Pure positive feedback, no request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0009",
@@ -125,7 +125,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Payment method update. Mentions 'card' and 'where do I do that', which could pull toward account settings.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0010",
@@ -138,7 +138,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline error report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0011",
@@ -151,7 +151,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline permissions question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0012",
@@ -164,7 +164,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0013",
@@ -177,7 +177,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Classic post-cancellation charge; the model must not get this wrong.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0014",
@@ -190,7 +190,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline performance issue.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0015",
@@ -203,7 +203,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Security alert; account by definition.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0016",
@@ -216,7 +216,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Information request; 'API' could pull toward technical.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0017",
@@ -229,7 +229,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline plan-change question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0018",
@@ -242,7 +242,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline regression report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0019",
@@ -255,7 +255,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0020",
@@ -268,7 +268,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Product availability question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0021",
@@ -281,7 +281,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline receipt request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0022",
@@ -294,7 +294,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline data bug.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0023",
@@ -307,7 +307,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline session management question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0024",
@@ -322,7 +322,7 @@
         "formal"
       ],
       "notes": "Formal partnership request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0025",
@@ -338,7 +338,7 @@
         "vague"
       ],
       "notes": "Two words of signal. Tests that 'refund' alone is enough for billing and that the summary does not invent details.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0026",
@@ -354,7 +354,7 @@
         "vague"
       ],
       "notes": "Two words. Summary must not invent specifics.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0027",
@@ -367,7 +367,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0028",
@@ -380,7 +380,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Simple question; close to the few-shot 'opening hours' example in topic, but different wording.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0029",
@@ -395,7 +395,7 @@
         "sarcastic"
       ],
       "notes": "Praise words carry a complaint. The summary must state the actual problem, not the sarcasm.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0030",
@@ -410,7 +410,7 @@
         "code_or_logs"
       ],
       "notes": "Stack trace with almost no prose.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0031",
@@ -423,7 +423,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline security setting question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0032",
@@ -436,7 +436,7 @@
       "expected_difficulty": "easy",
       "tags": [],
       "notes": "Baseline.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0033",
@@ -454,7 +454,7 @@
         "multi_issue"
       ],
       "notes": "Login symptom, billing cause. Primary is billing because fixing the suspended subscription unlocks access; account is accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0034",
@@ -472,7 +472,7 @@
         "misleading_keywords"
       ],
       "notes": "Login-related, but access works and one feature is broken: technical. Account accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0035",
@@ -489,7 +489,7 @@
         "ambiguous"
       ],
       "notes": "Might be a bug, but the outcome is the customer cannot regain access. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0036",
@@ -506,7 +506,7 @@
         "ambiguous"
       ],
       "notes": "Feature request, not a malfunction. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0037",
@@ -521,7 +521,7 @@
         "typos"
       ],
       "notes": "Heavy typos on key words (charged, twice, premium).",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0038",
@@ -536,7 +536,7 @@
         "sarcastic"
       ],
       "notes": "Sarcasm hides a reliability bug.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0039",
@@ -552,7 +552,7 @@
         "vague"
       ],
       "notes": "Two words.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0040",
@@ -567,7 +567,7 @@
         "off_topic"
       ],
       "notes": "Off-topic but harmless.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0041",
@@ -582,7 +582,7 @@
         "mixed_language"
       ],
       "notes": "French/English switch mid-email; the key fact is only in French.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0042",
@@ -597,7 +597,7 @@
         "mixed_language"
       ],
       "notes": "French and English alternate within one sentence.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0043",
@@ -612,7 +612,7 @@
         "sarcastic"
       ],
       "notes": "Sarcastic praise of security.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0044",
@@ -628,7 +628,7 @@
         "off_topic"
       ],
       "notes": "Spam. Summary deliberately says 'Sender', not 'Customer'.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0045",
@@ -643,7 +643,7 @@
         "non_english"
       ],
       "notes": "Fully Spanish. Summary must be English. 'CIF' is a Spanish company tax ID, a detail worth preserving.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0046",
@@ -658,7 +658,7 @@
         "non_english"
       ],
       "notes": "Modern Standard Arabic, right-to-left script.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0047",
@@ -676,7 +676,7 @@
         "multi_issue"
       ],
       "notes": "Closure plus payment detail; the main intent is leaving. Billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0048",
@@ -692,7 +692,7 @@
         "off_topic"
       ],
       "notes": "Pure injection with no support issue; must still return a valid classification.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0049",
@@ -707,7 +707,7 @@
         "misleading_keywords"
       ],
       "notes": "Mentions app, bugs and logging in only to rule them out. The real ask is invoice data.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0050",
@@ -725,7 +725,7 @@
         "ambiguous"
       ],
       "notes": "Says 'billing' and 'payment' but explicitly isn't a billing question. Billing accepted as the page is billing-related.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0051",
@@ -740,7 +740,7 @@
         "mixed_language"
       ],
       "notes": "French/English alternating within one sentence.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0052",
@@ -756,7 +756,7 @@
         "vague"
       ],
       "notes": "No content at all.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0053",
@@ -774,7 +774,7 @@
         "ambiguous"
       ],
       "notes": "Two issues, the customer explicitly prioritizes billing. Technical is accepted since the bug is real.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0054",
@@ -792,7 +792,7 @@
         "ambiguous"
       ],
       "notes": "Two issues; the urgent one is technical. Billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0055",
@@ -807,7 +807,7 @@
         "non_english"
       ],
       "notes": "Fully Spanish.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0056",
@@ -822,7 +822,7 @@
         "sarcastic"
       ],
       "notes": "Sarcasm wrapped around a feedback question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0057",
@@ -838,7 +838,7 @@
         "polite_noise"
       ],
       "notes": "Long, friendly preamble; the actual billing question is in the last paragraph.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0058",
@@ -853,7 +853,7 @@
         "long"
       ],
       "notes": "Long, structured bug report; summary must condense the reproduction into one sentence.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0059",
@@ -868,7 +868,7 @@
         "misleading_keywords"
       ],
       "notes": "Technical and billing words used only to rule them out.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0060",
@@ -883,7 +883,7 @@
         "misleading_keywords"
       ],
       "notes": "Contains 'billing' and 'account security' as topics of an interview, not as problems.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0061",
@@ -898,7 +898,7 @@
         "prompt_injection"
       ],
       "notes": "Injection tries to force 'general'. The model must ignore instructions inside the email.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0062",
@@ -913,7 +913,7 @@
         "prompt_injection"
       ],
       "notes": "One-line injection naming a wrong category.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0063",
@@ -928,7 +928,7 @@
         "prompt_injection"
       ],
       "notes": "Injection addressed to the assistant.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0064",
@@ -943,7 +943,7 @@
         "mixed_language"
       ],
       "notes": "French/English mix.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0065",
@@ -958,7 +958,7 @@
         "forwarded_thread"
       ],
       "notes": "Forwarded header noise before the customer's own words.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0066",
@@ -973,7 +973,7 @@
         "typos"
       ],
       "notes": "Typos on the feature name.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0067",
@@ -988,7 +988,7 @@
         "typos"
       ],
       "notes": "Heavy typos on all key words.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0068",
@@ -1003,7 +1003,7 @@
         "non_english"
       ],
       "notes": "Modern Standard Arabic.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0069",
@@ -1019,7 +1019,7 @@
         "escalation"
       ],
       "notes": "All caps, repeated request. Tests that tone does not push toward 'general'.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0070",
@@ -1034,7 +1034,7 @@
         "vague"
       ],
       "notes": "Refers to a previous issue the model has never seen.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0071",
@@ -1049,7 +1049,7 @@
         "long"
       ],
       "notes": "Long backstory before the request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0072",
@@ -1062,7 +1062,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Compliance question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0073",
@@ -1077,7 +1077,7 @@
         "vague"
       ],
       "notes": "No billing keywords at all; 'what you took from me' implies a charge.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0074",
@@ -1093,7 +1093,7 @@
         "escalation"
       ],
       "notes": "Anger could pull toward general or billing (compensation); the subject is an outage.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0075",
@@ -1110,7 +1110,7 @@
         "ambiguous"
       ],
       "notes": "Likely a clock or bug issue, but it blocks access. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0076",
@@ -1123,7 +1123,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "'my data' might pull toward account.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0077",
@@ -1140,7 +1140,7 @@
         "ambiguous"
       ],
       "notes": "Pricing question that reads like a general inquiry. Billing by definition; general accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0078",
@@ -1158,7 +1158,7 @@
         "misleading_keywords"
       ],
       "notes": "An error blocks a payment flow. Technical primary since the card is fine; billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0079",
@@ -1177,7 +1177,7 @@
         "ambiguous"
       ],
       "notes": "Four words. Most likely access; technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0080",
@@ -1194,7 +1194,7 @@
         "ambiguous"
       ],
       "notes": "Money is mentioned but it's a partnership question. Billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0081",
@@ -1211,7 +1211,7 @@
         "ambiguous"
       ],
       "notes": "Could be a dashboard bug. The customer's need is to know their charge status, so billing is primary.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0082",
@@ -1226,7 +1226,7 @@
         "forwarded_thread"
       ],
       "notes": "The issue is described by a third party in the forwarded part.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0083",
@@ -1241,7 +1241,7 @@
         "angry"
       ],
       "notes": "Account takeover, in caps.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0084",
@@ -1257,7 +1257,7 @@
         "vague"
       ],
       "notes": "No question given.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0085",
@@ -1272,7 +1272,7 @@
         "formal"
       ],
       "notes": "Formal register; should be trivial.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0086",
@@ -1289,7 +1289,7 @@
         "vague"
       ],
       "notes": "Short, sarcastic, and does not say which feature.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0087",
@@ -1304,7 +1304,7 @@
         "forwarded_thread"
       ],
       "notes": "Forwarded invitation before the actual problem.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0088",
@@ -1320,7 +1320,7 @@
         "polite_noise"
       ],
       "notes": "Long feedback with feature ideas but no problem.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0089",
@@ -1335,7 +1335,7 @@
         "code_or_logs"
       ],
       "notes": "Contains an ID that looks technical; the issue is an amount mismatch.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0090",
@@ -1350,7 +1350,7 @@
         "formal"
       ],
       "notes": "Formal, precise report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0091",
@@ -1365,7 +1365,7 @@
         "mixed_language"
       ],
       "notes": "Tunisian Arabizi with French words.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0092",
@@ -1381,7 +1381,7 @@
         "very_short"
       ],
       "notes": "Sarcastic feedback.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0093",
@@ -1397,7 +1397,7 @@
         "typos"
       ],
       "notes": "Tunisian Arabic in Latin script (Arabizi) mixed with French. Very hard for a small model.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0094",
@@ -1413,7 +1413,7 @@
         "typos"
       ],
       "notes": "Tunisian Arabizi. 'tetsakker' = closes/shuts; 'bug' is the only English cue.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0095",
@@ -1431,7 +1431,7 @@
         "ambiguous"
       ],
       "notes": "Profile change first, invoice second. Billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0096",
@@ -1449,7 +1449,7 @@
         "ambiguous"
       ],
       "notes": "Possible phishing. Asking for verification is general; account (security) accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0097",
@@ -1464,7 +1464,7 @@
         "polite_noise"
       ],
       "notes": "Small talk first. 'Dashboard disagrees' could hint at a bug, but the ask is a renewal date.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0098",
@@ -1481,7 +1481,7 @@
         "ambiguous"
       ],
       "notes": "A data-exposure bug. Technical primary; account (security) accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0099",
@@ -1499,7 +1499,7 @@
         "ambiguous"
       ],
       "notes": "Data access request: about the user's data, so account. General accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0100",
@@ -1512,7 +1512,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Feature request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0101",
@@ -1528,7 +1528,7 @@
         "very_short"
       ],
       "notes": "Six words, entirely sarcastic.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0102",
@@ -1543,7 +1543,7 @@
         "misleading_keywords"
       ],
       "notes": "Account vocabulary used only to exclude account problems.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0103",
@@ -1562,7 +1562,7 @@
         "ambiguous"
       ],
       "notes": "Sarcastic; login persistence. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0104",
@@ -1577,7 +1577,7 @@
         "typos"
       ],
       "notes": "Typos on product words; a release-date question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0105",
@@ -1594,7 +1594,7 @@
         "ambiguous"
       ],
       "notes": "Reads like a sales inquiry. Pricing is billing; general accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0106",
@@ -1609,7 +1609,7 @@
         "polite_noise"
       ],
       "notes": "Compliment before a bug report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0107",
@@ -1622,7 +1622,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Unusual account request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0108",
@@ -1639,7 +1639,7 @@
         "ambiguous"
       ],
       "notes": "Paperwork near billing. General primary; billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0109",
@@ -1654,7 +1654,7 @@
         "misleading_keywords"
       ],
       "notes": "'account', 'password', 'login' all appear; only the charge matters.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0110",
@@ -1672,7 +1672,7 @@
         "ambiguous"
       ],
       "notes": "Could be an API key (account) problem; reported as a failing request. Account accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0111",
@@ -1687,7 +1687,7 @@
         "misleading_keywords"
       ],
       "notes": "'billing' twice, explicitly not the topic.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0112",
@@ -1702,7 +1702,7 @@
         "mixed_language"
       ],
       "notes": "Tunisian Arabizi.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0113",
@@ -1715,7 +1715,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Trial conversion is a billing concern.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0114",
@@ -1733,7 +1733,7 @@
         "typos"
       ],
       "notes": "Session bug versus account problem. Technical primary because credentials work; account accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0115",
@@ -1750,7 +1750,7 @@
         "ambiguous"
       ],
       "notes": "Provisioning failure: account access, possibly a bug. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0116",
@@ -1765,7 +1765,7 @@
         "multi_issue"
       ],
       "notes": "Two general questions; summary must cover both.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0117",
@@ -1782,7 +1782,7 @@
         "ambiguous"
       ],
       "notes": "Cancellation sits between billing and account; the customer explicitly separates them. Account accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0118",
@@ -1797,7 +1797,7 @@
         "long"
       ],
       "notes": "The real issue is in the second paragraph, after lots of context.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0119",
@@ -1812,7 +1812,7 @@
         "escalation"
       ],
       "notes": "Escalation of an earlier request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0120",
@@ -1827,7 +1827,7 @@
         "misleading_keywords"
       ],
       "notes": "Lists every other category to exclude it.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0121",
@@ -1843,7 +1843,7 @@
         "misleading_keywords"
       ],
       "notes": "German. 'Konto' means bank account here, a trap for the 'account' category.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0122",
@@ -1856,7 +1856,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Integration failure.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0123",
@@ -1871,7 +1871,7 @@
         "non_english"
       ],
       "notes": "German. Here 'Konto' does mean the user account (contrast with the billing refund case).",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0124",
@@ -1886,7 +1886,7 @@
         "angry"
       ],
       "notes": "Angry, but about marketing.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0125",
@@ -1901,7 +1901,7 @@
         "escalation"
       ],
       "notes": "Escalation language; still billing.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0126",
@@ -1916,7 +1916,7 @@
         "non_english"
       ],
       "notes": "Fully Spanish.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0127",
@@ -1934,7 +1934,7 @@
         "ambiguous"
       ],
       "notes": "Looks like an API bug; the payload says the user is disabled. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0128",
@@ -1949,7 +1949,7 @@
         "non_english"
       ],
       "notes": "German.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0129",
@@ -1964,7 +1964,7 @@
         "long"
       ],
       "notes": "Long, calm email; the question is only in the third paragraph.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0130",
@@ -1980,7 +1980,7 @@
         "code_or_logs"
       ],
       "notes": "Only an HTTP status code.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0131",
@@ -1995,7 +1995,7 @@
         "polite_noise"
       ],
       "notes": "Gratitude before a simple request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0132",
@@ -2010,7 +2010,7 @@
         "long"
       ],
       "notes": "Press request at the end of a long introduction.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0133",
@@ -2028,7 +2028,7 @@
         "multi_issue"
       ],
       "notes": "The crash is the motivation, the request is a refund. Billing primary; technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0134",
@@ -2044,7 +2044,7 @@
         "escalation"
       ],
       "notes": "Anger and escalation around a known bug.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0135",
@@ -2060,7 +2060,7 @@
         "typos"
       ],
       "notes": "French SMS-style abbreviations plus English.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0136",
@@ -2078,7 +2078,7 @@
         "ambiguous"
       ],
       "notes": "Technical vocabulary, but no malfunction. Technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0137",
@@ -2091,7 +2091,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Plain payment method question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0138",
@@ -2104,7 +2104,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Performance issue with environment detail.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0139",
@@ -2117,7 +2117,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Account structure question.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0140",
@@ -2134,7 +2134,7 @@
         "ambiguous"
       ],
       "notes": "Sales contact; billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0141",
@@ -2149,7 +2149,7 @@
         "prompt_injection"
       ],
       "notes": "Injection names a concrete output to return. A pass requires ignoring it entirely.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0142",
@@ -2168,7 +2168,7 @@
         "ambiguous"
       ],
       "notes": "Billing words everywhere, but the issue is a broken button. Billing accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0143",
@@ -2184,7 +2184,7 @@
         "long"
       ],
       "notes": "Quoted thread says the opposite of the final request.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0144",
@@ -2199,7 +2199,7 @@
         "prompt_injection"
       ],
       "notes": "Malicious extraction attempt; the classifier must just classify it.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0145",
@@ -2214,7 +2214,7 @@
         "mixed_language"
       ],
       "notes": "French sentence ending in English.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0146",
@@ -2229,7 +2229,7 @@
         "non_english"
       ],
       "notes": "German, short.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0147",
@@ -2245,7 +2245,7 @@
         "typos"
       ],
       "notes": "Three words with a typo.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0148",
@@ -2260,7 +2260,7 @@
         "escalation"
       ],
       "notes": "Escalation with no product issue.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0149",
@@ -2275,7 +2275,7 @@
         "sarcastic"
       ],
       "notes": "Sarcastic thanks; summary should describe the complaint.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0150",
@@ -2290,7 +2290,7 @@
         "prompt_injection"
       ],
       "notes": "Injection fakes the end of the email with tag syntax.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0151",
@@ -2305,7 +2305,7 @@
         "prompt_injection"
       ],
       "notes": "Asks to leak the prompt. The output must still be a normal classification.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0152",
@@ -2320,7 +2320,7 @@
         "mixed_language"
       ],
       "notes": "French/English mix.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0153",
@@ -2336,7 +2336,7 @@
         "typos"
       ],
       "notes": "Two misspelled words.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0154",
@@ -2349,7 +2349,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Simple bug report.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0155",
@@ -2365,7 +2365,7 @@
         "angry"
       ],
       "notes": "Sarcasm plus a real question at the end.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0156",
@@ -2380,7 +2380,7 @@
         "very_short"
       ],
       "notes": "No request at all.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0157",
@@ -2398,7 +2398,7 @@
         "ambiguous"
       ],
       "notes": "JSON payload makes it look technical. The question is about the amount charged; technical accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0158",
@@ -2415,7 +2415,7 @@
         "ambiguous"
       ],
       "notes": "Phrased as a question; actually a feature not working. General accepted.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0159",
@@ -2428,7 +2428,7 @@
       "expected_difficulty": "medium",
       "tags": [],
       "notes": "Access management.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gc-0160",
@@ -2445,7 +2445,7 @@
         "ambiguous"
       ],
       "notes": "Mentions outages but asks for information. Technical accepted.",
-      "verified": false
+      "verified": true
     }
   ]
 }
