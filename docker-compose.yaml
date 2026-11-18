@@ -1,0 +1,15 @@
+# CPU by default, so it runs anywhere (including CI runners).
+# With an NVIDIA GPU:
+#   docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
+services:
+  ollama:
+    image: ollama/ollama:0.34.1
+    restart: unless-stopped
+    container_name: ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  ollama_data:
