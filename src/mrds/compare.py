@@ -52,6 +52,7 @@ class Comparison(BaseModel):
     shared_cases: int
     only_in_baseline: list[str]
     only_in_candidate: list[str]
+    infra_excluded: list[str] = []  # outage on either side: not compared
     baseline_summary: RunSummary   # recomputed on shared cases only
     candidate_summary: RunSummary
     strict_accuracy: MetricDelta
@@ -138,7 +139,12 @@ def compare(
 
     base_by_id = {r.case_id: r for r in baseline_results}
     cand_by_id = {r.case_id: r for r in candidate_results}
-    shared = sorted(base_by_id.keys() & cand_by_id.keys())
+    common = base_by_id.keys() & cand_by_id.keys()
+    # An outage on either side says nothing about the model: leave those cases out.
+    infra_excluded = sorted(
+        i for i in common if base_by_id[i].infra_error or cand_by_id[i].infra_error
+    )
+    shared = sorted(common - set(infra_excluded))
     if not shared:
         raise IncomparableRunsError("the two runs share no case IDs")
 
@@ -169,6 +175,7 @@ def compare(
         shared_cases=len(shared),
         only_in_baseline=sorted(base_by_id.keys() - cand_by_id.keys()),
         only_in_candidate=sorted(cand_by_id.keys() - base_by_id.keys()),
+        infra_excluded=infra_excluded,
         baseline_summary=bs,
         candidate_summary=cs,
         strict_accuracy=md("strict_accuracy"),

@@ -204,3 +204,25 @@ def test_runs_approve_compare_report_drift(cli):
 
     code, out = cli("drift")
     assert code == 0 and "not enough data" in out
+
+
+def test_partial_outage_exits_2_and_is_never_approved(cli):
+    healthy = make_model()
+    calls = {"n": 0}
+
+    def flaky(request):
+        payload = json.loads(request.content)
+        if "score" not in payload["format"]["properties"]:
+            calls["n"] += 1
+            if BY_INPUT[payload["messages"][-1]["content"]].id in ("gc-0001", "gc-0002"):
+                raise httpx.ConnectError("connection refused")
+        return healthy(request)
+
+    code, out = cli("eval", "--limit", "8", "--approve", model=flaky)
+    assert code == 2
+    assert "outage" in out.lower()
+    with Store(cli.db) as store:
+        [run] = store.list_runs()
+    assert not run.approved
+    assert run.summary.n_infra_errors == 2
+    assert run.summary.strict_accuracy == 1.0

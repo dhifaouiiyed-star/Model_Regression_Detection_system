@@ -101,3 +101,21 @@ def test_mcnemar_known_values():
     assert mcnemar_exact_p(2, 0) == pytest.approx(0.5)       # 2 flips: could easily be noise
     assert mcnemar_exact_p(10, 0) == pytest.approx(2 / 1024)  # 10 one-way flips: real
     assert mcnemar_exact_p(5, 1) == mcnemar_exact_p(1, 5)
+
+
+def test_outages_are_excluded_from_scores_and_comparison():
+    from mrds.scoring import summarize
+
+    b = make_results(20)
+    c = make_results(20)
+    for r in c[:5]:  # five cases hit an outage in the candidate
+        r.infra_error, r.strict_pass, r.lenient_pass, r.error = True, False, False, "Ollama request failed"
+    s = summarize(c)
+    assert s.n_cases == 20 and s.n_infra_errors == 5
+    assert s.strict_accuracy == 1.0  # the 15 evaluated cases all pass
+
+    result = compare(make_run("b", b), b, make_run("c", c), c, T)
+    assert result.shared_cases == 15
+    assert len(result.infra_excluded) == 5
+    assert result.regressions == []
+    assert result.verdict.status is Status.PASS

@@ -1,0 +1,109 @@
+# Keeps the approved-baseline history that PR evals compare against.
+#
+# Runs the full (judged) eval on main after merges, weekly (so slow drift from model
+# or infrastructure changes is caught even without merges), and on demand. Each run
+# downloads the previous history database, adds its own run, approves it unless it
+# is a critical regression, and re-uploads the database as the `mrds-history` artifact.
+#
+# Run it once manually (Actions > eval-history > Run workflow) to create the first baseline.
+name: eval-history
+
+on:
+  push:
+    branches: [main]
+    paths: ['prompts/**', 'golden/**', 'src/mrds/**', 'mrds.yaml', 'pyproject.toml']
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC; also keeps the artifact from expiring
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: eval-history       # never two runs racing on the same history
+  cancel-in-progress: false
+
+env:
+  MRDS_JUDGE_ENABLED: "true"
+  MRDS_CONCURRENCY: "4"
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install .
+
+      - uses: ./.github/actions/setup-ollama
+
+      - name: Download previous history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow eval-history.yml --branch main \
+                   --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n mrds-history -D results
+          else
+            echo "::notice::No previous history: starting a new one."
+          fi
+
+      - name: Run eval
+        id: eval
+        env:
+          REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: |
+          set +e
+          python -m mrds eval --prompt current --baseline approved --quiet \
+            --report reports/eval-report.html \
+            --json-out reports/result.json \
+            --markdown-out reports/summary.md \
+            --report-url "$REPORT_URL" \
+            --notify
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      # A critical regression must not become the new bar; drift detection
+      # still sees the trend through the approved runs around it.
+      - name: Approve as the new baseline
+        if: steps.eval.outputs.code == '0'
+        run: |
+          run_id=$(python -c "import json; print(json.load(open('reports/result.json'))['run']['run_id'])")
+          python -m mrds approve "$run_id"
+
+      - name: Upload history
+        if: steps.eval.outputs.code == '0' || steps.eval.outputs.code == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrds-history
+          path: results/mrds.sqlite
+          retention-days: 90
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: reports/
+          retention-days: 30
+
+      - name: Fail on critical regression or eval error
+        run: |
+          code="${{ steps.eval.outputs.code }}"
+          [ "$code" = "0" ] || { echo "::error::eval exit code $code"; exit 1; }

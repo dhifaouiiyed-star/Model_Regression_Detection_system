@@ -101,6 +101,11 @@ async def classify(
         prompt_tokens=data.get("prompt_eval_count"),
         completion_tokens=data.get("eval_count"),
         total_duration_ms=ns_to_ms(data.get("total_duration")),
+        compute_ms=(
+            ns_to_ms(data["prompt_eval_duration"] + data["eval_duration"])
+            if data.get("prompt_eval_duration") is not None and data.get("eval_duration") is not None
+            else None
+        ),
     )
 
     return ClassificationResponse(result=result, metadata=metadata, raw_output=content)

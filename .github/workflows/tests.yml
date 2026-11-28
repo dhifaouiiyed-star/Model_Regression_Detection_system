@@ -1,0 +1,33 @@
+# Fast checks on every push and PR: unit tests (fake Ollama) and the Docker image.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -m "not integration" -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mrds:ci .
+      # Proves the non-editable install finds prompts/, golden/ and mrds.yaml.
+      - run: docker run --rm mrds:ci models
+      - run: docker run --rm mrds:ci runs

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from mrds.scoring import CaseResult, RunSummary
+from mrds.scoring import CaseResult, RunSummary, summarize
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS case_results (
     predicted_summary  TEXT,
     raw_output         TEXT,
     error              TEXT,
+    infra_error        INTEGER NOT NULL DEFAULT 0,  -- outage, excluded from scores
     strict_pass        INTEGER NOT NULL,
     lenient_pass       INTEGER NOT NULL,
     judge_score        INTEGER,
@@ -85,6 +86,35 @@ class Store:
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Bring databases created by older versions up to the current schema."""
+        cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(case_results)")}
+        if "infra_error" not in cols:
+            with self.conn:
+                self.conn.execute(
+                    "ALTER TABLE case_results ADD COLUMN infra_error INTEGER NOT NULL DEFAULT 0"
+                )
+                # Older runs recorded outages as ordinary errors; their message identifies them.
+                self.conn.execute(
+                    "UPDATE case_results SET infra_error = 1 "
+                    "WHERE error LIKE 'Ollama request failed%' OR error LIKE 'Ollama returned invalid JSON%'"
+                )
+                self._resummarize_all()
+
+    def _resummarize_all(self) -> None:
+        for row in self.conn.execute("SELECT run_id FROM runs").fetchall():
+            results = self.get_results(row["run_id"])
+            if not results:
+                continue
+            s = summarize(results)
+            self.conn.execute(
+                "UPDATE runs SET n_cases=?, strict_accuracy=?, lenient_accuracy=?, judge_mean=?, "
+                "summary_json=? WHERE run_id=?",
+                (s.n_cases, s.strict_accuracy, s.lenient_accuracy, s.judge_mean,
+                 s.model_dump_json(), row["run_id"]),
+            )
 
     def close(self) -> None:
         self.conn.close()

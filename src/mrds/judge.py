@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from mrds.ollama import DEFAULT_BASE_URL, OllamaRequestError, chat
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from mrds.paths import PROJECT_ROOT
 JUDGE_PROMPTS_DIR = PROJECT_ROOT / "prompts" / "judge"
 
 

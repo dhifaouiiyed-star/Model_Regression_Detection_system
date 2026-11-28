@@ -2,7 +2,9 @@
 
 Pass definition: a case PASSES when the predicted category is correct (strict).
 A malformed or missing answer is a FAIL, not excluded: the user would still
-have received a bad answer. The judge score is tracked as a separate dimension
+have received a bad answer. An INFRASTRUCTURE error (Ollama unreachable after
+all retries) says nothing about the model: such cases are excluded from every
+score and comparison, and the CLI refuses to treat the run as reliable. The judge score is tracked as a separate dimension
 with its own thresholds, because it is noisier than an exact category match and
 mixing it into pass/fail would inflate regression counts.
 """
@@ -22,6 +24,7 @@ class CaseResult(BaseModel):
     predicted_summary: str | None = None
     raw_output: str | None = None
     error: str | None = None
+    infra_error: bool = False   # network/server failure after retries, not a model failure
     strict_pass: bool = False
     lenient_pass: bool = False
     judge_score: int | None = None
@@ -39,8 +42,9 @@ class CaseResult(BaseModel):
 
 
 class RunSummary(BaseModel):
-    n_cases: int
-    n_errors: int
+    n_cases: int                 # all cases in the run
+    n_errors: int                # model errors (bad output), counted as failures
+    n_infra_errors: int = 0      # excluded from every score below
     strict_accuracy: float
     lenient_accuracy: float
     per_category: dict[str, float]          # strict accuracy per expected category
@@ -66,7 +70,10 @@ def percentile(values: list[float], pct: float) -> float | None:
 def summarize(results: list[CaseResult]) -> RunSummary:
     if not results:
         raise ValueError("cannot summarize an empty run")
-    n = len(results)
+    total = len(results)
+    n_infra = sum(r.infra_error for r in results)
+    results = [r for r in results if not r.infra_error]
+    n = len(results) or 1  # avoid dividing by zero when every case hit an outage
 
     per_cat_total: dict[str, int] = {}
     per_cat_pass: dict[str, int] = {}
@@ -80,8 +87,9 @@ def summarize(results: list[CaseResult]) -> RunSummary:
     tokens = [r.total_tokens for r in results if r.total_tokens is not None]
 
     return RunSummary(
-        n_cases=n,
+        n_cases=total,
         n_errors=sum(r.error is not None for r in results),
+        n_infra_errors=n_infra,
         strict_accuracy=sum(r.strict_pass for r in results) / n,
         lenient_accuracy=sum(r.lenient_pass for r in results) / n,
         per_category={k: per_cat_pass[k] / per_cat_total[k] for k in sorted(per_cat_total)},

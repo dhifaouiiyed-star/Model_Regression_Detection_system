@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from mrds.schemas import Category
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from mrds.paths import PROJECT_ROOT
 GOLDEN_DIR = PROJECT_ROOT / "golden"
 DEFAULT_DATASET = GOLDEN_DIR / "v1.json"
 

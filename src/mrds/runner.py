@@ -58,6 +58,7 @@ async def evaluate_case(
     except ClassificationError as exc:
         result.error = str(exc)
         result.raw_output = exc.raw_output
+        result.infra_error = exc.retryable  # still failing after retries: an outage, not the model
         return result  # a failed answer is a failed case
 
     predicted = response.result
@@ -66,10 +67,13 @@ async def evaluate_case(
     result.raw_output = response.raw_output
     result.strict_pass = case.expected.accepts(predicted.category, strict=True)
     result.lenient_pass = case.expected.accepts(predicted.category, strict=False)
-    # Ollama's server-side duration, not wall clock: under concurrency the wall
-    # clock includes queueing time, which would make latency depend on --concurrency.
+    # Ollama's compute time (prompt processing + generation), not wall clock: the wall
+    # clock and even total_duration include model loading and queueing, which depend
+    # on --concurrency and on whatever else the server is doing.
     meta = response.metadata
-    result.latency_ms = meta.total_duration_ms if meta.total_duration_ms is not None else meta.latency_ms
+    result.latency_ms = next(
+        v for v in (meta.compute_ms, meta.total_duration_ms, meta.latency_ms) if v is not None
+    )
     result.prompt_tokens = response.metadata.prompt_tokens
     result.completion_tokens = response.metadata.completion_tokens
 

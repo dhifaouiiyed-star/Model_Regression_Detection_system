@@ -7,7 +7,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from mrds.paths import PROJECT_ROOT
 DEFAULT_SETTINGS_FILE = PROJECT_ROOT / "mrds.yaml"
 
 

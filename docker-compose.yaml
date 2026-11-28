@@ -1,6 +1,12 @@
 # CPU by default, so it runs anywhere (including CI runners).
-# With an NVIDIA GPU:
-#   docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
+# With an NVIDIA GPU, add the override file to any command:
+#   docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml ...
+#
+# Ollama only:          docker compose up -d ollama
+# Full eval in Docker:  docker compose --profile eval run --rm mrds eval
+# Other commands:       docker compose --profile eval run --rm mrds runs
+#
+# Secrets and overrides are read from a .env file next to this one (see .env.example).
 services:
   ollama:
     image: ollama/ollama:0.34.1
@@ -10,6 +16,51 @@ services:
       - ollama_data:/root/.ollama
     ports:
       - "11434:11434"
+    environment:
+      OLLAMA_NUM_PARALLEL: "${OLLAMA_NUM_PARALLEL:-4}"  # match MRDS_CONCURRENCY
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # One-off: pulls the models the current prompt and judge need, then exits.
+  ollama-pull:
+    image: ollama/ollama:0.34.1
+    profiles: ["eval"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["for m in ${MRDS_MODELS:-llama3.2:3b}; do ollama pull $$m || exit 1; done"]
+    restart: "no"
+
+  mrds:
+    build: .
+    image: mrds:local
+    profiles: ["eval"]
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434   # the service name, not localhost
+      MRDS_CONCURRENCY: "${MRDS_CONCURRENCY:-4}"
+      MRDS_JUDGE_ENABLED: "${MRDS_JUDGE_ENABLED:-true}"
+      MRDS_ACCURACY_WARN: "${MRDS_ACCURACY_WARN:-}"
+      MRDS_ACCURACY_CRITICAL: "${MRDS_ACCURACY_CRITICAL:-}"
+      SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-}"
+      SMTP_SECURITY: "${SMTP_SECURITY:-}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+      ALERT_EMAIL_TO: "${ALERT_EMAIL_TO:-}"
+    volumes:
+      - ./results:/app/results
+      - ./reports:/app/reports
 
 volumes:
   ollama_data:

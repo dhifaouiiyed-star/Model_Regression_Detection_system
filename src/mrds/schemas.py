@@ -57,6 +57,8 @@ class ClassificationMetadata(BaseModel):
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_duration_ms: float | None = None
+    # prompt processing + generation only: excludes model loading and Ollama's queue
+    compute_ms: float | None = None
 
 
 class ClassificationResponse(BaseModel):

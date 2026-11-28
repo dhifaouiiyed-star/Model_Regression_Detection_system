@@ -20,6 +20,7 @@ from mrds.config import Settings, load_settings
 from mrds.drift import DriftResult, DriftStatus, detect_drift
 from mrds.golden import GoldenDataset, load_golden_dataset
 from mrds.judge import load_judge_config
+from mrds.markdown import render_markdown
 from mrds.prompts import resolve_prompt
 from mrds.report import render_report, write_report
 from mrds.scoring import CaseResult, RunSummary
@@ -51,7 +52,8 @@ def print_summary(run: RunRecord) -> None:
     print(f"  prompt {run.prompt_version} ({run.prompt_hash[:12]})  model {run.model}  "
           f"dataset {run.dataset_version}  judge {run.judge_version or 'off'}")
     print(f"  strict {_pct(s.strict_accuracy)}  lenient {_pct(s.lenient_accuracy)}  "
-          f"judge {_num(s.judge_mean)}  errors {s.n_errors}/{s.n_cases}")
+          f"judge {_num(s.judge_mean)}  errors {s.n_errors}/{s.n_cases}"
+          + (f"  OUTAGES {s.n_infra_errors} (excluded)" if s.n_infra_errors else ""))
     print(f"  latency p50 {_num(s.latency_p50_ms, '.0f')} ms  p95 {_num(s.latency_p95_ms, '.0f')} ms  "
           f"tokens/case {_num(s.mean_total_tokens, '.0f')}")
     print("  per category: " + "  ".join(f"{k} {_pct(v)}" for k, v in s.per_category.items()))
@@ -77,6 +79,8 @@ def print_comparison(c: Comparison) -> None:
         new = n.predicted_category.value if n.predicted_category else f"ERROR: {n.error}"
         print(f"    - {flip.case_id} expected {flip.expected_category.value}: "
               f"{b.predicted_category.value if b.predicted_category else '?'} -> {new}")
+    if c.infra_excluded:
+        print(f"  excluded (outage in either run): {', '.join(c.infra_excluded)}")
     if c.only_in_baseline or c.only_in_candidate:
         print(f"  not compared: {len(c.only_in_baseline)} only in baseline, "
               f"{len(c.only_in_candidate)} only in candidate")
@@ -195,17 +199,24 @@ def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
         progress=None if args.quiet else _progress,
     ))
 
-    if run.summary.n_errors == run.summary.n_cases:
+    n_infra = run.summary.n_infra_errors
+    if n_infra == run.summary.n_cases:
         first = next((r.error for r in results if r.error), "unknown")
         print(f"\nEvery case failed; not saving the run. First error: {first}", file=sys.stderr)
         return EXIT_ERROR
+    if n_infra:
+        print(f"\nWARNING: {n_infra} cases hit an Ollama outage after retries. They are excluded "
+              "from scores; the run is saved but cannot be approved, and exits with code 2.",
+              file=sys.stderr)
 
     comparison = None
     with Store(settings.resolve(settings.storage.db_path)) as store:
         store.save_run(run, results)
-        if args.approve:
+        if args.approve and not n_infra:
             store.approve(run.run_id)
             run.approved = True
+        elif args.approve:
+            print("Not approving: a run with outages must not become the baseline.", file=sys.stderr)
         print_summary(run)
 
         try:
@@ -244,6 +255,12 @@ def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"Wrote {out}")
 
+    if args.markdown_out:
+        out = Path(args.markdown_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render_markdown(run, comparison, drift, args.report_url), encoding="utf-8")
+        print(f"Wrote {out}")
+
     if args.notify or args.dry_run_notify:
         report_url = args.report_url or (str(report_path) if report_path else None)
         alerts = collect_alerts(settings, run, comparison, drift, report_url, args.alert_always)
@@ -251,6 +268,8 @@ def cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
 
     if comparison and comparison.verdict.status is Status.FAIL:
         return EXIT_CRITICAL
+    if n_infra:
+        return EXIT_ERROR
     return EXIT_OK
 
 
@@ -325,6 +344,15 @@ def cmd_drift(args: argparse.Namespace, settings: Settings) -> int:
     return EXIT_OK
 
 
+def cmd_models(args: argparse.Namespace, settings: Settings) -> int:
+    """Print the Ollama models an eval needs (prompt + judge), one per line, for `ollama pull`."""
+    models = [resolve_prompt(args.prompt).model]
+    if settings.judge.enabled:
+        models.append(load_judge_config(settings.judge.version).model)
+    print("\n".join(dict.fromkeys(models)))
+    return EXIT_OK
+
+
 def cmd_notify_test(args: argparse.Namespace, settings: Settings) -> int:
     """Send a harmless test alert to check the Slack/SMTP configuration."""
     alert = Alert(kind="run", status="pass", title="TEST: mrds alert configuration",
@@ -357,6 +385,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--concurrency", type=int, default=None)
     ev.add_argument("--approve", action="store_true", help="mark this run as an approved baseline")
     ev.add_argument("--json-out", default=None, help="write run + comparison + drift as JSON")
+    ev.add_argument("--markdown-out", default=None, help="write a Markdown summary (PR comment)")
     ev.add_argument("--report", default=None, help="HTML report path (default reports/<run_id>.html)")
     ev.add_argument("--no-report", action="store_true")
     ev.add_argument("--alert-always", action="store_true", help="alert even when the status is pass")
@@ -386,6 +415,10 @@ def build_parser() -> argparse.ArgumentParser:
     dr = sub.add_parser("drift", help="check slow drift over approved runs")
     _add_notify_flags(dr)
     dr.set_defaults(func=cmd_drift)
+
+    md = sub.add_parser("models", help="list the Ollama models an eval needs")
+    md.add_argument("--prompt", default="current")
+    md.set_defaults(func=cmd_models)
 
     nt = sub.add_parser("notify-test", help="send a test alert to check Slack/SMTP settings")
     nt.add_argument("--dry-run", action="store_true")

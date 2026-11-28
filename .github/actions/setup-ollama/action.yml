@@ -1,0 +1,52 @@
+name: Set up Ollama
+description: Start Ollama in Docker with the models the eval needs, cached between runs.
+
+inputs:
+  image:
+    description: Ollama image (keep in sync with docker-compose.yaml)
+    default: ollama/ollama:0.34.1
+  parallel:
+    description: OLLAMA_NUM_PARALLEL (match MRDS_CONCURRENCY)
+    default: "4"
+
+runs:
+  using: composite
+  steps:
+    - name: Find required models
+      id: models
+      shell: bash
+      run: |
+        models="$(python -m mrds models | tr '\n' ' ')"
+        echo "list=$models" >> "$GITHUB_OUTPUT"
+        echo "key=$(echo "$models" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        echo "Models: $models"
+
+    # The models are ~2 GB; downloading them on every run would dominate CI time.
+    - name: Restore model cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.ollama-models
+        key: ollama-${{ inputs.image }}-${{ steps.models.outputs.key }}
+
+    - name: Start Ollama
+      shell: bash
+      run: |
+        mkdir -p ~/.ollama-models
+        docker run -d --name ollama -p 11434:11434 \
+          -e OLLAMA_NUM_PARALLEL=${{ inputs.parallel }} \
+          -v ~/.ollama-models:/root/.ollama \
+          ${{ inputs.image }}
+        for i in $(seq 1 60); do
+          curl -sf http://localhost:11434/api/version && echo && break
+          sleep 2
+        done
+        curl -sf http://localhost:11434/api/version > /dev/null || { docker logs ollama; exit 1; }
+
+    - name: Pull models (no-op when cached)
+      shell: bash
+      run: |
+        for m in ${{ steps.models.outputs.list }}; do
+          docker exec ollama ollama pull "$m"
+        done
+        # Files are created by root inside the container; make them readable for the cache save.
+        sudo chmod -R a+rX ~/.ollama-models

@@ -47,8 +47,18 @@ async def test_perfect_model_scores_everything():
     results = await _run(perfect_ollama, DATASET.cases[:8])
     assert all(r.strict_pass and r.lenient_pass for r in results)
     assert all(r.judge_score == 5 for r in results)
-    assert results[0].latency_ms == pytest.approx(2000)  # Ollama's total_duration, not wall clock
+    assert results[0].latency_ms == pytest.approx(2000)  # falls back to total_duration
     assert [r.case_id for r in results] == sorted(r.case_id for r in results)
+
+
+async def test_latency_prefers_compute_time():
+    def handler(request):
+        response = perfect_ollama(request)
+        body = response.json() | {"prompt_eval_duration": 300_000_000, "eval_duration": 450_000_000}
+        return httpx.Response(200, json=body)
+
+    [result] = await _run(handler, DATASET.cases[:1], judge=False)
+    assert result.latency_ms == pytest.approx(750)  # excludes load + queue in total_duration
 
 
 async def test_bad_output_is_a_failed_case_not_a_crash_and_not_retried():
@@ -122,3 +132,14 @@ async def test_run_record_metadata():
     assert run.dataset_version == DATASET.dataset_version
     assert run.judge_version is None
     assert run.summary.strict_accuracy == 1.0
+
+
+async def test_outage_is_marked_as_infra_error_not_model_error():
+    def handler(request):
+        raise httpx.ConnectError("down")
+
+    [outage] = await _run(handler, DATASET.cases[:1])
+    assert outage.infra_error
+
+    [bad] = await _run(lambda r: ollama_reply("not json"), DATASET.cases[:1])
+    assert not bad.infra_error and bad.error

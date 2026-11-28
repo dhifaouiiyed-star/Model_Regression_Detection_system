@@ -1,0 +1,129 @@
+# Runs the golden dataset on every PR that can change model behavior, compares with
+# the latest approved baseline from main, comments the verdict, and fails on a
+# critical regression (exit code 1) or when the eval cannot run (exit code 2).
+#
+# Make "model-eval" a REQUIRED status check in branch protection to block merges.
+# The job runs on every PR (no workflow-level `paths:`) so that PRs which don't touch
+# the eval paths still report success instead of leaving the required check pending.
+name: model-eval
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write   # sticky PR comment
+  actions: read          # download the baseline artifact from the history workflow
+
+concurrency:
+  group: model-eval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # PRs gate on category accuracy only (CPU runners are slow); the judged eval
+  # runs on main. Set the repository variable MRDS_PR_JUDGE=true to judge PRs too.
+  MRDS_JUDGE_ENABLED: ${{ vars.MRDS_PR_JUDGE || 'false' }}
+  MRDS_CONCURRENCY: "4"
+
+jobs:
+  model-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Did this PR touch anything that changes model behavior?
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            eval:
+              - 'prompts/**'
+              - 'golden/**'
+              - 'src/mrds/**'
+              - 'mrds.yaml'
+              - 'pyproject.toml'
+
+      - name: Nothing to evaluate
+        if: steps.changes.outputs.eval != 'true'
+        run: echo "No prompt, dataset, code or threshold changes; eval skipped." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-python@v5
+        if: steps.changes.outputs.eval == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        if: steps.changes.outputs.eval == 'true'
+        run: pip install .
+
+      - name: Start Ollama
+        if: steps.changes.outputs.eval == 'true'
+        uses: ./.github/actions/setup-ollama
+
+      - name: Download the approved baseline history from main
+        if: steps.changes.outputs.eval == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow eval-history.yml --branch main \
+                   --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n mrds-history -D results
+            echo "Baseline history from run $run_id"
+          else
+            echo "::warning::No successful eval-history run on main yet: this PR has no baseline to compare with."
+          fi
+
+      - name: Run eval
+        id: eval
+        if: steps.changes.outputs.eval == 'true'
+        env:
+          REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: |
+          set +e
+          python -m mrds eval --prompt current --baseline approved --quiet \
+            --report reports/eval-report.html \
+            --json-out reports/result.json \
+            --markdown-out reports/summary.md \
+            --report-url "$REPORT_URL" \
+            --notify
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ ! -f reports/summary.md ]; then
+            printf '<!-- mrds-eval-summary -->\n## 🚨 Model eval could not run (exit code %s)\nSee the workflow logs.\n' "$code" > reports/summary.md
+          fi
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on the PR
+        # Fork PRs get a read-only token; the job summary still has the result.
+        if: always() && steps.eval.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: mrds-eval
+          path: reports/summary.md
+
+      - name: Upload report
+        if: always() && steps.eval.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: reports/
+          retention-days: 30
+
+      - name: Block merge on critical regression
+        if: steps.eval.outcome != 'skipped'
+        run: |
+          case "${{ steps.eval.outputs.code }}" in
+            0) echo "Eval passed (or warned).";;
+            1) echo "::error::Critical regression detected. See the PR comment and the eval-report artifact."; exit 1;;
+            *) echo "::error::The eval could not run (exit code ${{ steps.eval.outputs.code }})."; exit 1;;
+          esac

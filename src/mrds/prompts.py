@@ -11,7 +11,7 @@ import yaml
 from mrds.schemas import PromptConfig
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from mrds.paths import PROJECT_ROOT
 PROMPTS_DIR = PROJECT_ROOT / "prompts"
 
 
